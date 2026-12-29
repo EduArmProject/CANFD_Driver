@@ -1,0 +1,9 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "AS5047P-ATSM") (type "KiCad") (uri "${KIPRJMOD}/lib/component/AS5047P-ATSM") (options "") (descr ""))
+	(lib (name "LMR50410Y3FQDBVRQ1") (type "KiCad") (uri "${KIPRJMOD}/lib/component/LMR50410Y3FQDBVRQ1") (options "") (descr ""))
+	(lib (name "TCAN3413DR") (type "KiCad") (uri "${KIPRJMOD}/lib/component/TCAN3413DR") (options "") (descr ""))
+	(lib (name "TMC2209-LA-T") (type "KiCad") (uri "${KIPRJMOD}/lib/component/TMC2209-LA-T") (options "") (descr ""))
+	(lib (name "XT30PW_2_2_-M.G.B") (type "KiCad") (uri "${KIPRJMOD}/lib/component/XT30PW_2_2_-M.G.B") (options "") (descr ""))
+	(lib (name "ul_STM32G431CBT6") (type "KiCad") (uri "${KIPRJMOD}/lib/component/ul_STM32G431CBT6") (options "") (descr ""))
+)

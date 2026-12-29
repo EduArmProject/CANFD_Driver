@@ -39,9 +39,9 @@
         "other_text_thickness": 0.15,
         "other_text_upright": false,
         "pads": {
-          "drill": 1.9,
-          "height": 3.0,
-          "width": 3.0
+          "drill": 3.2,
+          "height": 6.4,
+          "width": 6.4
         },
         "silk_line_width": 0.15,
         "silk_text_italic": false,
@@ -50,20 +50,20 @@
         "silk_text_thickness": 0.1,
         "silk_text_upright": false,
         "zones": {
-          "border_display_style": 2,
+          "border_display_style": 0,
           "border_hatch_pitch": 0.5,
           "corner_radius": 0.0,
-          "corner_smoothing": 0,
+          "corner_smoothing": 1,
           "fill_mode": 0,
           "hatch_gap": 1.5,
           "hatch_orientation": 0.0,
           "hatch_smoothing_level": 0,
           "hatch_smoothing_value": 0.1,
           "hatch_thickness": 1.0,
-          "min_clearance": 0.0,
+          "min_clearance": 0.2,
           "min_island_area": 10.0,
           "min_thickness": 0.2,
-          "pad_connection": 2,
+          "pad_connection": 1,
           "remove_islands": 0,
           "thermal_relief_gap": 0.2,
           "thermal_relief_spoke_width": 0.2
@@ -162,7 +162,7 @@
         "min_track_width": 0.2,
         "min_via_annular_width": 0.1,
         "min_via_diameter": 0.5,
-        "solder_mask_to_copper_clearance": 0.0,
+        "solder_mask_to_copper_clearance": 0.005,
         "use_height_for_length_calcs": true
       },
       "teardrop_options": [
@@ -548,9 +548,24 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 1,
         "schematic_color": "rgb(102, 7, 255)",
-        "track_width": 0.5,
+        "track_width": 0.8,
         "tuning_profile": "",
         "wire_width": 16
+      },
+      {
+        "clearance": 0.15,
+        "diff_pair_gap": 0.2,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "name": "CAN_FD",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 5,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
       },
       {
         "line_style": 0,
@@ -562,12 +577,12 @@
         "wire_width": 12
       },
       {
-        "clearance": 0.25,
+        "clearance": 0.2,
         "name": "Motor",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.6,
+        "track_width": 0.4,
         "tuning_profile": "",
         "via_diameter": 1.0,
         "via_drill": 0.5
@@ -624,6 +639,30 @@
       {
         "netclass": "GND",
         "pattern": "GND"
+      },
+      {
+        "netclass": "Motor",
+        "pattern": "/OA1"
+      },
+      {
+        "netclass": "Motor",
+        "pattern": "/OA2"
+      },
+      {
+        "netclass": "Motor",
+        "pattern": "/OB1"
+      },
+      {
+        "netclass": "Motor",
+        "pattern": "/OB2"
+      },
+      {
+        "netclass": "CAN_FD",
+        "pattern": "/CAN_H"
+      },
+      {
+        "netclass": "CAN_FD",
+        "pattern": "/CAN_L"
       }
     ]
   },
@@ -633,7 +672,7 @@
       "netlist": "",
       "plot": "../../../../../Downloads/",
       "specctra_dsn": "",
-      "step": "BRAS.pdf",
+      "step": "BRAS.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""
@@ -968,7 +1007,7 @@
         "uuid": "bde6adc1-8bf0-40ea-93d8-bd79ebdeb304"
       }
     ],
-    "used_designators": "#FLG7,#PWR8,#PWR11,#PWR18-19,#PWR35,#PWR40,#PWR48-50,#PWR54-55,C7,C16,C23-24,DSM713,F1,J1-4,J8,Q2,R9,R16,TCAN2,U4",
+    "used_designators": "#FLG4-5,#FLG7,#PWR1,#PWR8,#PWR11,#PWR18-20,#PWR27-28,#PWR35,#PWR40,#PWR48-50,#PWR54-56,C7,C16,C23-24,DSM713,F1,J1-4,J8,JP2,Q2,R9,R16,TCAN2,TP1-4,U4",
     "variants": []
   },
   "sheets": [
