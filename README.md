@@ -13,8 +13,8 @@ Conçue pour le projet **EduArm** (bras robotique éducatif).
 | | |
 |---|---|
 | **Auteur** | Corentin_k_ |
-| **Date** | 15/11/2026 |
-| **Version** | V1  |
+| **Date** | 29/12/2026 |
+| **Version** | V2  |
 | **Outil** | KiCad 10.0.8 |
 
 
@@ -43,6 +43,9 @@ Conçue pour le projet **EduArm** (bras robotique éducatif).
 ├── CANFD_DRIVER.kicad_sch
 ├── CANFD_DRIVER.kicad_pcb
 ├── lib/                  # symboles et empreintes et modèle 3D
+├── fp-lib-table          # bibliothèques d'empreintes du projet
+├── sym-lib-table         # bibliothèques de symboles du projet
+├── production/           # Gerbers, BOM et positions pour fabrication
 └── docs/
     ├── CANFD_DRIVER_sch.pdf
     ├── CANFD_DRIVER_pcb.pdf
@@ -93,7 +96,7 @@ flowchart TB
     TMC -->|"DIAG"| MCU
     TMC -->|"2 phases"| MOT["Moteur NEMA 17"]
     MCU <-->|"SPI"| ENC["AS5047P<br/>encodeur 14 bits"]
-    MCU <-->|"FDCAN1"| CANT["TCAN3413<br/>+ TVS DSM712"]
+    MCU <-->|"FDCAN1"| CANT["TCAN3413<br/>+ TVS PSM712"]
     CANT <--> BUS["Bus CAN-FD<br/>XT30 x2 (chaînage)"]
     SWD["Connecteur SWD<br/>ST-Link"] <--> MCU
 ```
@@ -105,7 +108,7 @@ flowchart TB
 | Paramètre | Valeur |
 |---|---|
 | Tension d'alimentation | **24 V DC** nominal (limite du TMC2209 : 4,75 à 29 V) |
-| Courant moteur | Réglable par UART, jusqu'à **1,77 A RMS** (limite matérielle : sense 2 × 0,11 Ω). **NEMA 17 jusqu'à 1,5 A** |
+| Courant moteur | Réglable par UART. Limite matérielle : sense 2 × 0,11 Ω 0,5 W, soit 1,77 A RMS programmable au maximum, mais **1,4 A RMS en continu recommandé** (limite thermique du TMC2209) : régler `IRUN` ≤ 24 et réduire `IHOLD` à l'arrêt |
 | Microstepping | Jusqu'à 1/256 |
 | Bus de communication | CAN-FD, 5 Mbit/s maximum |
 | Adresses CAN | 8 (DIP 3 bits) |
@@ -153,7 +156,9 @@ flowchart TB
 | Entrée | 4 à 36 V |
 | Sortie | 3,3 V, 1 A (alimente MCU, CAN, encodeur) |
 
-La source du 3,3 V se choisit avec le jumper à souder `JP1` : position 1-2 pour alimenter la carte par le ST-Link, position 2-3 pour l'alimenter par le buck.
+Le cavalier `JP2` relie la sortie du buck (`BUCK_3V3`) au rail `+3V3` : c'est un **jumper d'isolation**, pas un sélecteur d'alimentation. Fermé = fonctionnement normal. Ouvert = buck isolé, pour tester la partie MCU/actionneur séparément, par exemple alimentée par le ST-Link.
+
+> ⚠️ **Ne jamais fermer JP2 si le ST-Link alimente la carte avec le 24 V présent** : la broche 1 du connecteur SWD est reliée directement au `+3V3`, deux sources 3,3 V se retrouveraient en parallèle (backfeed).
 
 ### Encodeur magnétique
 
@@ -178,18 +183,20 @@ La source du 3,3 V se choisit avec le jumper à souder `JP1` : position 1-2 pour
 | Entrées logiques | TXD / RXD à 3,3 V (FDCAN1 du STM32) |
 | Sorties bus | CANH / CANL |
 
-**DSM712** (réseau TVS double) – protection ESD des lignes CANH / CANL.
-[LCSC C502564](https://www.lcsc.com/product-detail/C502564.html) – 1,27 € les 20
+**PSM712-LF-T7** (ProTek, réseau TVS double) – protection ESD des lignes CANH / CANL, choisie parce qu'elle est en **basic chez JLCPCB**.
+[LCSC C32677](https://www.lcsc.com/product-detail/C32677.html)
+
+Protection asymétrique −7 V / +12 V, capacité 75 pF/ligne à 0 V (45 pF à VRWM) : elle charge le bus, donc **ne pas remonter les condensateurs 22 pF** (C13/C14, supprimés en V2) et valider l'œil CAN à 5 Mbit/s avec le nombre réel de cartes.
 
 ### Interface utilisateur
 
 | Fonction | Référence | LCSC | Prix |
 |---|---|---|---|
 | DIP 4 positions | 3 bits d'adresse CAN + 1 terminaison | [C54769760](https://www.lcsc.com/product-detail/C54769760.html) | 0,54 € l'unité |
-| LED rouge | Présence du 3,3 V | [C965812](https://www.lcsc.com/product-detail/C965812.html) | 0,66 € les 100 |
-| LED verte | Initialisation réussie | [C965815](https://www.lcsc.com/product-detail/C965815.html) | 0,62 € les 100 |
-| LED bleue | Transmission CAN en cours | [C965817](https://www.lcsc.com/product-detail/C965817.html) | 0,72 € les 100 |
-| Boutons | `BOOT` et `RST` | [C720477](https://www.lcsc.com/product-detail/C720477.html) | 0,48 € les 10 |
+| LED rouge | Présence du 3,3 V | [C84256](https://www.lcsc.com/product-detail/C84256.html) | basic JLC |
+| LED verte | Initialisation réussie | [C2297](https://www.lcsc.com/product-detail/C2297.html) | basic JLC |
+| LED bleue | Transmission CAN en cours | [C2293](https://www.lcsc.com/product-detail/C2293.html) | basic JLC à confirmer au devis |
+| Boutons | `BOOT` et `RST`, B3U-1000P | [C231329](https://www.lcsc.com/product-detail/C231329.html) | extended JLC |
 
 ---
 
@@ -199,8 +206,8 @@ L'alimentation 24 V traverse deux protections avant d'atteindre le driver et le 
 
 | Composant | Référence | Rôle |
 |---|---|---|
-| **Fusible F1** | SART S1206-SD-3.0A, 3 A temporisé, 63 V DC, pouvoir de coupure 50 A. [LCSC C845163](https://www.lcsc.com/product-detail/C845163.html) – 0,35 € les 5 | Coupe le circuit en cas de court-circuit ou de surintensité prolongée (driver en défaut, par exemple).   |
-| **TVS1** | SMAJ26A, tension de service 26 V. [LCSC C908774](https://www.lcsc.com/product-detail/C908774.html) – 0,54 € les 20 | Absorbe les surtensions transitoires (pics de régénération du moteur, commutations). Protège le TMC2209 (maximum absolu 32 V) et le buck. |
+| **Fusible F1** | SART S1206-SD-3.0A, 3 A temporisé, 63 V DC, pouvoir de coupure 50 A. [LCSC C553935](https://www.lcsc.com/product-detail/C553935.html) | Coupe le circuit en cas de court-circuit ou de surintensité prolongée (driver en défaut, par exemple).   |
+| **TVS1** | SMAJ26A, tension de service 26 V. [LCSC C260403](https://www.lcsc.com/product-detail/C260403.html) | Absorbe les surtensions transitoires (pics de régénération du moteur, commutations). Protège le TMC2209 (maximum absolu 32 V) et le buck. |
 
 > **Pas de protection contre l'inversion de polarité** : les connecteurs XT30 sont détrompés. Bien faire attention au cablage avant le premier branchement !
 
@@ -222,7 +229,7 @@ Deux connecteurs **XT30PW (2+2)** montés en parallèle pour le chaînage. Chacu
 
 ### Sortie moteur (J5)
 
-Connecteur 4 broches. [C160349](https://www.lcsc.com/product-detail/C160349.html), [C160356](https://www.lcsc.com/product-detail/C160356.html), [C157898](https://www.lcsc.com/product-detail/C157898.html) – 2,43 € les 100 + 1,09 € les 5 + 0,45 € les 10
+Connecteur JST PH 4 broches S4B-PH-K-S. [LCSC C157926](https://www.lcsc.com/product-detail/C157926.html)
 
 | Broche | Signal | Bobine |
 |:---:|---|---|
@@ -231,15 +238,18 @@ Connecteur 4 broches. [C160349](https://www.lcsc.com/product-detail/C160349.html
 | 3 | OB1 | B |
 | 4 | OB2 | B |
 
-### Programmation (SWD)
+### Programmation (SWD, J3)
+
+Connecteur 1×6 au pas de 2,54 mm. [LCSC C492405](https://www.lcsc.com/product-detail/C492405.html)
 
 | Broche | Signal |
 |:---:|---|
-| 1 | GND |
-| 2 | V_STLINK |
-| 3 | SWDIO |
-| 4 | SWCLK |
+| 1 | +3V3 |
+| 2 | SWCLK |
+| 3 | GND |
+| 4 | SWDIO |
 | 5 | SWNRST |
+| 6 | SWO |
 
 ### Commutateur DIP
 
@@ -268,6 +278,24 @@ Connecteur 4 broches. [C160349](https://www.lcsc.com/product-detail/C160349.html
 | PA13 / PA14 | `SWDIO` / `SWCLK` | Débogage |
 | PB8 | `BOOT0` | Bouton `BOOT` |
 | PG10 | `NRST` | Bouton `RST` |
+
+---
+
+## Fabrication (JLCPCB / LCSC)
+
+- Chaque composant porte son champ **LCSC** dans le schéma **et** sur l'empreinte du PCB : JLC lit la BOM depuis le PCB, régénérer la BOM depuis le PCB après toute modification.
+- Passifs et LED en **basic** autant que possible (100 nF C14663, 4,7 µF C19666, 1 kΩ C21190, 120 Ω C22787, PSM712 C32677…) pour limiter les frais extended.
+- Avant commande : refill des zones, ERC et DRC propres, puis régénérer Gerbers, BOM et positions dans `production/` dans le même commit que le schéma et le PCB.
+- Vérifier les stocks au devis, en particulier les 10 µF 0805 C440198 et le buck C5219374.
+- Terminaison CAN : fermée uniquement aux deux extrémités physiques du bus, environ 60 Ω mesurés entre CAN_H et CAN_L bus éteint.
+
+## Changements V2 (29/12/2026)
+
+- Uniformisation des passifs, points de test TP1-TP4, freins thermiques sur les plans de masse.
+- Protection CAN : PSM712-LF-T7 basic, condensateurs 22 pF C13/C14 supprimés.
+- JP2 : jumper d'isolation du rail 3,3 V (voir règle ST-Link ci-dessus), SWD 1×6 avec SWO.
+- Pistes de puissance élargies (+24V_PROT 0,8 mm, +3V3 0,4 mm, sorties moteur évasées depuis les pads du TMC), netclasses Motor et CAN_FD assignées.
+- Références LCSC complétées sur les 50 composants, schéma et PCB synchronisés.
 
 ---
 
